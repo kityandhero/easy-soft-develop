@@ -52,17 +52,7 @@ export function checkInCollection(collection, target) {
     return isResult;
   }
 
-  collection.some((o) => {
-    if (o === target) {
-      isResult = true;
-
-      return true;
-    }
-
-    return false;
-  });
-
-  return isResult;
+  return collection.includes(target);
 }
 
 export function checkStringIsEmpty(v) {
@@ -313,7 +303,9 @@ export function mkdirSync(path) {
   fs.mkdirSync(path, { recursive: true });
 }
 
-export function writeFileSync(path, content, { coverFile = false }) {
+export function writeFileSync(path, content, options = {}) {
+  const { coverFile = false } = options;
+
   if (coverFile) {
     fs.writeFileSync(path, content, { flag: 'w' });
   } else {
@@ -369,7 +361,9 @@ export function writeFileWithOptionsSync({
   );
 }
 
-export function writeJsonFileSync(path, json, { coverFile = false }) {
+export function writeJsonFileSync(path, json, options = {}) {
+  const { coverFile = false } = options;
+
   if (coverFile) {
     fsExtra.writeJsonSync(path, json, { flag: 'w' });
   } else {

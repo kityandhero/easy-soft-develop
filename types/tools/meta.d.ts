@@ -59,11 +59,7 @@ export declare function mkdirSync(path: any): void;
 export declare function writeFileSync(
   path: any,
   content: any,
-  {
-    coverFile,
-  }: {
-    coverFile?: boolean | undefined;
-  },
+  options?: {},
 ): boolean;
 export declare function writeFileWithFolderAndNameSync(
   folderPath: any,
@@ -88,11 +84,7 @@ export declare function writeFileWithOptionsSync({
 export declare function writeJsonFileSync(
   path: any,
   json: any,
-  {
-    coverFile,
-  }: {
-    coverFile?: boolean | undefined;
-  },
+  options?: {},
 ): boolean;
 export declare function readJsonFileSync(path: any): any;
 export declare function rimraf(path: any): void;
