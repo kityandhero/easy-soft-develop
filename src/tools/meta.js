@@ -56,16 +56,20 @@ export function checkInCollection(collection, target) {
 }
 
 export function checkStringIsEmpty(v) {
-  v = ((v || undefined) == undefined ? '' : toString(v))
+  if (isObject(v)) {
+    return false;
+  }
+
+  let text = ((v || undefined) == undefined ? '' : String(v))
     .trim()
     .replaceAll(/[\t\r\n]/g, ' ')
     .replaceAll(/\s*/g, '');
 
-  while (v.includes('  ')) {
-    v = v.replaceAll(/ {2}/g, ' ');
+  while (text.includes('  ')) {
+    text = text.replaceAll(/ {2}/g, ' ');
   }
 
-  return !v;
+  return !text;
 }
 
 export function assignObject(source, ...mergeData) {
