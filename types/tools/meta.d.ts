@@ -165,9 +165,15 @@ export function mkdirSync(path: any): void;
  * Write file, ignore write when target file exist unless options.coverFile is true.
  * @param {*} path file path will write
  * @param {*} content file content
- * @param {*} [options] write options, support coverFile
+ * @param {{ coverFile?: boolean }} [options] write options, coverFile default false
  */
-export function writeFileSync(path: any, content: any, options?: any): boolean;
+export function writeFileSync(
+  path: any,
+  content: any,
+  options?: {
+    coverFile?: boolean;
+  },
+): boolean;
 /**
  * Create main folder and relative folder, then write file, target file will be ignored when
  * exist unless coverFile is true.
@@ -185,8 +191,13 @@ export function writeFileWithFolderAndNameSync(
   coverFile?: boolean,
 ): boolean;
 /**
- * Write file with object params, same as writeFileWithFolderAndNameSync, params contain
- * folderPath, relativePath, fileName, fileContent and coverFile.
+ * Write file with object params, same as writeFileWithFolderAndNameSync.
+ * @param {object} params params contain folderPath, relativePath, fileName, fileContent and coverFile
+ * @param {*} params.folderPath main folder path
+ * @param {string} [params.relativePath] relative folder path under main folder, default ''
+ * @param {*} params.fileName file name
+ * @param {*} params.fileContent file content
+ * @param {boolean} [params.coverFile] cover exist file or not, default false
  */
 export function writeFileWithOptionsSync({
   folderPath,
@@ -205,9 +216,15 @@ export function writeFileWithOptionsSync({
  * Write json file, ignore write when target file exist unless options.coverFile is true.
  * @param {*} path json file path
  * @param {*} json json object will write
- * @param {*} [options] write options, support coverFile
+ * @param {{ coverFile?: boolean }} [options] write options, coverFile default false
  */
-export function writeJsonFileSync(path: any, json: any, options?: any): boolean;
+export function writeJsonFileSync(
+  path: any,
+  json: any,
+  options?: {
+    coverFile?: boolean;
+  },
+): boolean;
 /**
  * Read json file and return content.
  * @param {*} path json file path
@@ -219,9 +236,12 @@ export function readJsonFileSync(path: any): any;
  */
 export function rimraf(path: any): void;
 /**
- * Copy file or folder from source main path to target main path, filepath is relative to main
- * path and target will be covered, params contain sourceMainPath, targetMainPath, filepath and
- * callback.
+ * Copy file or folder from source main path to target main path, target will be covered.
+ * @param {object} params params contain sourceMainPath, targetMainPath, filepath and callback
+ * @param {*} params.sourceMainPath source main path, filepath will append to it
+ * @param {*} params.targetMainPath target main path, filepath will append to it
+ * @param {*} params.filepath relative path will append to main path
+ * @param {*} params.callback callback will run after copy done
  */
 export function copyFile({
   sourceMainPath,
@@ -235,8 +255,11 @@ export function copyFile({
   callback: any;
 }): void;
 /**
- * Copy file or folder by sync, same as copyFile, params contain sourceMainPath, targetMainPath
- * and filepath.
+ * Copy file or folder by sync, same as copyFile.
+ * @param {object} params params contain sourceMainPath, targetMainPath and filepath
+ * @param {*} params.sourceMainPath source main path, filepath will append to it
+ * @param {*} params.targetMainPath target main path, filepath will append to it
+ * @param {*} params.filepath relative path will append to main path
  */
 export function copyFileSync({
   sourceMainPath,
@@ -248,8 +271,12 @@ export function copyFileSync({
   filepath: any;
 }): void;
 /**
- * Copy folder from source main path to target main path, filepath is relative to main path and
- * target will be covered, params contain sourceMainPath, targetMainPath, filepath and callback.
+ * Copy folder from source main path to target main path, target will be covered.
+ * @param {object} params params contain sourceMainPath, targetMainPath, filepath and callback
+ * @param {*} params.sourceMainPath source main path, filepath will append to it
+ * @param {*} params.targetMainPath target main path, filepath will append to it
+ * @param {*} params.filepath relative path will append to main path
+ * @param {*} params.callback callback will run after copy done
  */
 export function copyFolder({
   sourceMainPath,
@@ -263,8 +290,11 @@ export function copyFolder({
   callback: any;
 }): void;
 /**
- * Copy folder by sync, same as copyFolder, params contain sourceMainPath, targetMainPath and
- * filepath.
+ * Copy folder by sync, same as copyFolder.
+ * @param {object} params params contain sourceMainPath, targetMainPath and filepath
+ * @param {*} params.sourceMainPath source main path, filepath will append to it
+ * @param {*} params.targetMainPath target main path, filepath will append to it
+ * @param {*} params.filepath relative path will append to main path
  */
 export function copyFolderSync({
   sourceMainPath,
@@ -276,12 +306,16 @@ export function copyFolderSync({
   filepath: any;
 }): void;
 /**
- * Ensure file exist, create it when not exist, params contain path.
+ * Ensure file exist, create it when not exist.
+ * @param {object} params params contain path
+ * @param {*} params.path file path will touch
  */
 export function touchSync({ path }: { path: any }): void;
 /**
- * Copy file content from source path to target path, target file will be covered, params
- * contain sourcePath and targetPath.
+ * Copy file content from source path to target path, target file will be covered.
+ * @param {object} params params contain sourcePath and targetPath
+ * @param {*} params.sourcePath source file path
+ * @param {*} params.targetPath target file path
  */
 export function copyContentSync({
   sourcePath,
