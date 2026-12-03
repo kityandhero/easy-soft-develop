@@ -1,11 +1,11 @@
-export declare function initialEnvironment({
+export function initialEnvironment({
   mainFileContentList,
   packageFileContentList,
   mainScripts,
   childScripts,
 }: {
-  childScripts?: {} | undefined;
   mainFileContentList?: never[] | undefined;
-  mainScripts?: {} | undefined;
   packageFileContentList?: never[] | undefined;
+  mainScripts?: {} | undefined;
+  childScripts?: {} | undefined;
 }): void;

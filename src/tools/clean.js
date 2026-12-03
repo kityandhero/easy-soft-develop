@@ -1,3 +1,5 @@
+import shell from 'shelljs';
+
 import {
   promptEmptyLine,
   promptInfo,
@@ -13,41 +15,53 @@ import { getDevelopSubPathVersionNcuConfig } from '../config/develop.subPath.ver
  * try clean
  * @param {*} cmd cmd
  * @param {*} tryTimes tryTimes
- * @returns
+ * @returns {boolean} remove success or not
  */
 function tryClean(cmd, tryTimes) {
-  if (tryTimes > 5) {
-    promptInfo(`clean fail, ignore`);
+  let currentTryTimes = tryTimes;
 
-    return;
+  while (currentTryTimes <= 5) {
+    if (currentTryTimes > 1) {
+      promptInfo(`retry time ${currentTryTimes}`);
+    }
+
+    const result = exec(cmd);
+
+    if (result.code === 0) {
+      return true;
+    }
+
+    currentTryTimes += 1;
   }
 
-  if (tryTimes > 1) {
-    promptInfo(`retry time ${tryTimes}`);
-  }
+  promptInfo(`clean fail, ignore`);
 
-  try {
-    exec(cmd);
-  } catch {
-    tryTimes += 1;
-
-    tryClean(cmd, tryTimes);
-  }
+  return false;
 }
 
+/**
+ * Clean target path of main package.
+ * @param {*} command clean command will run
+ */
 function adjustMainPackageJson(command) {
   promptInfo(`clean main: ${command}`);
 
   let tryTimes = 1;
 
-  tryClean(command, tryTimes);
+  return tryClean(command, tryTimes);
 }
 
+/**
+ * Clean target path of each children package.
+ * @param {*} command clean command will run
+ */
 function adjustChildrenPackageJson(command) {
   const { paths = [] } = {
     paths: [],
     ...getDevelopSubPathVersionNcuConfig(),
   };
+
+  let allSuccess = true;
 
   loopPackage(paths, ({ name, relativePath }) => {
     const cmd = `cd ${relativePath} && ${command}`;
@@ -56,14 +70,27 @@ function adjustChildrenPackageJson(command) {
 
     let tryTimes = 1;
 
-    tryClean(cmd, tryTimes);
+    if (!tryClean(cmd, tryTimes)) {
+      allSuccess = false;
+    }
   });
+
+  return allSuccess;
 }
 
+/**
+ * Clean target paths with node_modules by external rimraf command, design rules see .clinerules.
+ * @param {*} preCmd command will run before clean
+ * @param {...*} targets target path list will remove with node_modules
+ */
 export function clean(preCmd, ...targets) {
-  promptInfo(
-    'clean use rimraf, ensure rimraf is installed, install it use "npm install -g rimraf"',
-  );
+  if (!shell.which('rimraf')) {
+    promptError(
+      'rimraf command not found, this cli remove path by external rimraf command, make sure it is available in PATH',
+    );
+
+    return;
+  }
 
   try {
     const list = [...targets, 'node_modules'];
@@ -71,7 +98,7 @@ export function clean(preCmd, ...targets) {
     const command = list
       .map((o) => {
         if (o) {
-          return `rimraf ./${o}`;
+          return `rimraf "./${o}"`;
         }
         return '';
       })
@@ -87,12 +114,19 @@ export function clean(preCmd, ...targets) {
       promptEmptyLine();
     }
 
-    adjustChildrenPackageJson(command);
+    const childrenSuccess = adjustChildrenPackageJson(command);
 
-    adjustMainPackageJson(command);
+    const mainSuccess = adjustMainPackageJson(command);
 
     promptEmptyLine();
-    promptSuccess('clean success');
+
+    if (childrenSuccess && mainSuccess) {
+      promptSuccess('clean success');
+
+      return;
+    }
+
+    promptError('clean failed', false);
   } catch (error) {
     promptError(error);
   }
